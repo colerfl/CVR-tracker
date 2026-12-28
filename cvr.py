@@ -347,7 +347,9 @@ def find_outcomes(sents: list[str], filed: date, report: bool) -> list[dict]:
                 found[k] = {"kind": kind, "when": str(when) if when else None,
                             "fresh": bool(fresh), "quote": around(s, m.start())}
             break
-    return list(found.values())
+    out = list(found.values())  # an undated repeat of a dated outcome is the same news
+    dated = {o["kind"] for o in out if o["when"] and o["fresh"]}
+    return [o for o in out if o["when"] or o["kind"] not in dated]
 
 
 # --------------------------------------------------------------------------- terms
