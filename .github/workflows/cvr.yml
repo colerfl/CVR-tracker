@@ -1,0 +1,51 @@
+name: cvr-tracker
+
+on:
+  # The schedule stays off until a [TEST] alert has reached the owner's phone.
+  # schedule:
+  #   - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_filing:
+        description: "Optional: a filing's -index.htm link to send as a [TEST] alert"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cvr-tracker
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_CVR_TOPIC }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send a test alert
+        if: inputs.test_filing != ''
+        env:
+          TEST_FILING: ${{ inputs.test_filing }}
+        run: python3 cvr.py --test-filing "$TEST_FILING"
+
+      - name: Check EDGAR for CVR news and send alerts
+        if: inputs.test_filing == ''
+        run: python3 cvr.py
+
+      - name: Save state
+        if: always() && inputs.test_filing == ''
+        run: |
+          git config user.name "cvr-tracker-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/cvr_*
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "cvr state update"
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && exit 0; sleep $((i*5)); done
+          exit 1
