@@ -1,9 +1,8 @@
 name: cvr-tracker
 
 on:
-  # The schedule stays off until a [TEST] alert has reached the owner's phone.
-  # schedule:
-  #   - cron: "*/10 * * * *"
+  schedule:
+    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       test_filing:
