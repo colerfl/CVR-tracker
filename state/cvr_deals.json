@@ -538,6 +538,10 @@
    {
     "auto": false,
     "date": "2026-12-31",
+    "reminded": [
+     7,
+     30
+    ],
     "what": "Sales milestone (up to $0.25 per CVR) ends. The Nov 5 10-Q says MannKind does not expect it to pay. The first milestone was already hit and paid."
    }
   ],
